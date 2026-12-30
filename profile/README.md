@@ -9,12 +9,12 @@ We bring classic PC games to the browser by compiling open-source game engines t
 
 | Play in your browser | Port | Upstream engine |
 | --- | --- | --- |
-| [Master of Orion](https://portarium.github.io/1oom-web/) | [1oom-web](https://github.com/portarium/1oom-web) | [1oom](https://github.com/1oom-fork/1oom) |
-| [Fallout](https://portarium.github.io/fallout1-web/) | [fallout1-web](https://github.com/portarium/fallout1-web) | [Fallout Community Edition](https://github.com/alexbatalov/fallout1-ce) |
-| [Fallout 2](https://portarium.github.io/fallout2-web/) | [fallout2-web](https://github.com/portarium/fallout2-web) | [Fallout 2 Community Edition](https://github.com/alexbatalov/fallout2-ce) |
-| [Heroes of Might and Magic III](https://portarium.github.io/heroes3-web/) | [heroes3-web](https://github.com/portarium/heroes3-web) | [VCMI](https://github.com/vcmi/vcmi) |
-| [Arcanum](https://portarium.github.io/arcanum-web/) | [arcanum-web](https://github.com/portarium/arcanum-web) | [Arcanum Community Edition](https://github.com/alexbatalov/arcanum-ce) |
-| [Space Rangers HD](https://portarium.github.io/space-rangers-web/) | [space-rangers-web](https://github.com/portarium/space-rangers-web) | [Space Rangers HD for Free Pascal](https://github.com/pakompom/SpaceRangersHD_FPC) |
+| 🪐 [Master of Orion](https://portarium.github.io/1oom-web/) | [1oom-web](https://github.com/portarium/1oom-web) | [1oom](https://github.com/1oom-fork/1oom) |
+| ☢️ [Fallout](https://portarium.github.io/fallout1-web/) | [fallout1-web](https://github.com/portarium/fallout1-web) | [Fallout Community Edition](https://github.com/alexbatalov/fallout1-ce) |
+| ☢️ [Fallout 2](https://portarium.github.io/fallout2-web/) | [fallout2-web](https://github.com/portarium/fallout2-web) | [Fallout 2 Community Edition](https://github.com/alexbatalov/fallout2-ce) |
+| 🏰 [Heroes of Might and Magic III](https://portarium.github.io/heroes3-web/) | [heroes3-web](https://github.com/portarium/heroes3-web) | [VCMI](https://github.com/vcmi/vcmi) |
+| ⚙️ [Arcanum](https://portarium.github.io/arcanum-web/) | [arcanum-web](https://github.com/portarium/arcanum-web) | [Arcanum Community Edition](https://github.com/alexbatalov/arcanum-ce) |
+| 🚀 [Space Rangers HD](https://portarium.github.io/space-rangers-web/) | [space-rangers-web](https://github.com/portarium/space-rangers-web) | [Space Rangers HD for Free Pascal](https://github.com/pakompom/SpaceRangersHD_FPC) |
 
 ## Behind the ports
 
