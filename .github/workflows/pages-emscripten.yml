@@ -65,7 +65,11 @@ jobs:
           TARGET: ${{ inputs.build-target }}
         run: |
           [[ "$TARGET" =~ ^[a-zA-Z0-9_][a-zA-Z0-9_.-]*$ ]] || exit 1
-          make -- "$TARGET"
+          # GNU Make can pick the SDK's cmake/ directory before the executable.
+          # Expose only CMake first, without changing SDK tool precedence.
+          tools=$(mktemp -d "$RUNNER_TEMP/portarium.XXXXXX")
+          ln -s "$(type -P cmake)" "$tools/cmake"
+          PATH="$tools:$PATH" make -- "$TARGET"
       - uses: ./.portarium-ci/actions/prepare-pages
         with:
           path: ${{ inputs.output-dir }}
