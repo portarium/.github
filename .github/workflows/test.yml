@@ -19,6 +19,11 @@ jobs:
 
   smoke:
     if: github.event_name != 'pull_request'
+    # GitHub validates the permission ceiling even for the skipped deploy job.
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
     uses: ./.github/workflows/pages-emscripten.yml
     with:
       deploy: false
