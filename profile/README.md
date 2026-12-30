@@ -3,7 +3,7 @@
 </p>
 <h1 align="center">Portarium</h1>
 <p align="center"><em>Just one more turn.</em></p>
-<p align="center"><a href="https://portarium.github.io/"><strong>Browse the games</strong></a> · <a href="https://portarium.github.io/web-launcher/">Try the launcher demo</a></p>
+<p align="center"><a href="https://portarium.github.io/"><strong>Browse the games</strong></a></p>
 
 We bring classic PC games to the browser by compiling open-source game engines to WebAssembly. Choose a game below, select the files from your own copy and press **Play**. Your game files and saves stay in your browser.
 
