@@ -10,7 +10,7 @@ on:
         default: out/dist/web
       fetch-depth:
         type: number
-        default: 1
+        default: 0
       emsdk-version:
         type: string
         default: '7.0.5'
@@ -73,6 +73,7 @@ jobs:
       - uses: ./.portarium-ci/actions/prepare-pages
         with:
           path: ${{ inputs.output-dir }}
+          emsdk-version: ${{ inputs.emsdk-version }}
           base-url: ${{ !inputs.deploy && 'https://preview.invalid/port/' || '' }}
       - uses: ./.portarium-ci/actions/upload-pages
         with:

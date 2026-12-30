@@ -4,6 +4,9 @@ inputs:
   path:
     description: Directory containing the public index.html
     required: true
+  emsdk-version:
+    description: SDK release used to build the engine, including cached builds
+    default: '7.0.5'
   base-url:
     description: Override Pages discovery for an offline build
     default: ''
@@ -17,4 +20,7 @@ runs:
       env:
         SITE_DIR: ${{ inputs.path }}
         BASE_URL: ${{ inputs.base-url || steps.pages.outputs.base_url }}
-      run: python3 "$GITHUB_ACTION_PATH/../../scripts/prepare-pages.py" "$SITE_DIR" "$BASE_URL"
+        EMSDK_VERSION: ${{ inputs.emsdk-version }}
+      run: |
+        python3 "$GITHUB_ACTION_PATH/../../scripts/prepare-pages.py" "$SITE_DIR" "$BASE_URL"
+        python3 "$GITHUB_ACTION_PATH/../../scripts/build_info.py" "$SITE_DIR"

@@ -14,11 +14,12 @@ Add the following file as `.github/workflows/pages.yml` in the port. Replace
 name: Pages
 on:
   push:
-    branches: [main]
+    branches: ['**']
   workflow_dispatch:
 
 jobs:
   pages:
+    if: github.ref_name == github.event.repository.default_branch
     permissions:
       contents: read
       pages: write
@@ -37,14 +38,24 @@ ceiling even when `deploy: false`.
 | `build-target` | `web-dist` | Single Make target |
 | `output-dir` | `out/dist/web` | Public directory inside the checkout |
 | `emsdk-version` | `7.0.5` | Emscripten release |
-| `fetch-depth` | `1` | Use 0 for tags and history |
+| `fetch-depth` | `0` | Full history for release tags |
 | `cache-path`, `cache-key` | empty | Optional extra dependency cache. Set both together. |
 | `deploy` | `true` | Set to false to build and upload with a placeholder URL and skip deployment |
 
-For 1oom keep the `master` trigger and set `build-target: site`,
-`output-dir: build-web/site` and `fetch-depth: 0`. Preserve its SoundFont
-cache path and checksum-based key. The root landing page gets the metadata.
-The nested `play/` launcher stays untouched.
+Only the default branch builds and deploys. Pushes to tags do not trigger Pages.
+1oom uses the same target on master with a checksum-keyed SoundFont cache.
+The landing page gets the metadata. The nested `play/` launcher stays untouched.
+
+## Port versions
+
+The prepare-pages action writes `build.json` in the site root with the repository
+name, port version, short commit, branch, UTC build time and Emscripten version.
+Use a full checkout for `git describe --tags --always --match 'web-v*' --abbrev=8`.
+Before the first port release the version is the short commit. A release like
+`web-v0.1.0` becomes `web-v0.1.0-1-g12345678` one commit later.
+Upstream version tags and engine cache keys stay independent of the port version.
+Custom build jobs should pass `emsdk-version` to prepare-pages when overriding
+the default SDK, even on a cache hit.
 
 ## Custom builds
 
