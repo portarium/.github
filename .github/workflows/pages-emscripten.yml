@@ -1,0 +1,83 @@
+name: Build and publish an Emscripten port
+on:
+  workflow_call:
+    inputs:
+      build-target:
+        type: string
+        default: web-dist
+      output-dir:
+        type: string
+        default: out/dist/web
+      fetch-depth:
+        type: number
+        default: 1
+      emsdk-version:
+        type: string
+        default: '7.0.5'
+      cache-path:
+        type: string
+        default: ''
+      cache-key:
+        type: string
+        default: ''
+      deploy:
+        type: boolean
+        default: true
+
+concurrency:
+  group: pages-${{ inputs.deploy && 'publish' || github.run_id }}
+  cancel-in-progress: false
+
+jobs:
+  build:
+    permissions:
+      contents: read
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Validate cache settings
+        if: (inputs.cache-path == '') != (inputs.cache-key == '')
+        run: echo "::error::Provide both cache-path and cache-key" && exit 1
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: ${{ inputs.fetch-depth }}
+          persist-credentials: false
+      - name: Check out shared actions at this workflow's revision
+        uses: actions/checkout@v7
+        with:
+          repository: ${{ job.workflow_repository }}
+          ref: ${{ job.workflow_sha }}
+          path: .portarium-ci
+          persist-credentials: false
+          sparse-checkout: |
+            actions
+            scripts
+            assets
+      - uses: ./.portarium-ci/actions/setup-emsdk
+        with:
+          version: ${{ inputs.emsdk-version }}
+      - if: inputs.cache-path != ''
+        uses: actions/cache@v6
+        with:
+          path: ${{ inputs.cache-path }}
+          key: ${{ inputs.cache-key }}
+      - name: Build site
+        env:
+          TARGET: ${{ inputs.build-target }}
+        run: |
+          [[ "$TARGET" =~ ^[a-zA-Z0-9_][a-zA-Z0-9_.-]*$ ]] || exit 1
+          make -- "$TARGET"
+      - uses: ./.portarium-ci/actions/prepare-pages
+        with:
+          path: ${{ inputs.output-dir }}
+          base-url: ${{ !inputs.deploy && 'https://preview.invalid/port/' || '' }}
+      - uses: ./.portarium-ci/actions/upload-pages
+        with:
+          path: ${{ inputs.output-dir }}
+
+  deploy:
+    if: inputs.deploy && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
+    needs: build
+    permissions:
+      pages: write
+      id-token: write
+    uses: ./.github/workflows/deploy-pages.yml

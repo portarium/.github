@@ -1,0 +1,24 @@
+name: Test shared Pages tooling
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  metadata:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - run: python3 -m unittest discover -s tests -v
+
+  smoke:
+    if: github.event_name != 'pull_request'
+    uses: ./.github/workflows/pages-emscripten.yml
+    with:
+      deploy: false

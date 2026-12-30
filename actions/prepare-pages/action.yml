@@ -1,0 +1,20 @@
+name: Prepare Pages
+description: Resolve the site URL, validate the build and add Portarium metadata.
+inputs:
+  path:
+    description: Directory containing the public index.html
+    required: true
+  base-url:
+    description: Override Pages discovery for an offline build
+    default: ''
+runs:
+  using: composite
+  steps:
+    - if: inputs.base-url == ''
+      id: pages
+      uses: actions/configure-pages@v6
+    - shell: bash
+      env:
+        SITE_DIR: ${{ inputs.path }}
+        BASE_URL: ${{ inputs.base-url || steps.pages.outputs.base_url }}
+      run: python3 "$GITHUB_ACTION_PATH/../../scripts/prepare-pages.py" "$SITE_DIR" "$BASE_URL"

@@ -1,0 +1,12 @@
+name: Upload Pages
+description: Package the prepared site for deploy-pages.
+inputs:
+  path:
+    description: Prepared public directory
+    required: true
+runs:
+  using: composite
+  steps:
+    - uses: actions/upload-pages-artifact@v5
+      with:
+        path: ${{ inputs.path }}

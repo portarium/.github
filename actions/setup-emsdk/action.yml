@@ -1,0 +1,13 @@
+name: Set up Emscripten
+description: Install the Portarium SDK with the Actions cache.
+inputs:
+  version:
+    description: Emscripten release
+    default: '7.0.5'
+runs:
+  using: composite
+  steps:
+    - uses: mymindstorm/setup-emsdk@v16
+      with:
+        version: ${{ inputs.version }}
+        actions-cache-folder: emsdk-cache
