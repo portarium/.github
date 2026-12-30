@@ -10,6 +10,8 @@ from html.parser import HTMLParser
 from pathlib import Path
 from urllib.parse import urlsplit
 
+from metadata import published, repository, validate
+
 ASSETS = Path(__file__).resolve().parents[1] / "assets"
 PREVIEW = Path("assets/social-preview.png")
 CONFIG = Path("web/portarium.json")
@@ -65,7 +67,7 @@ def render(source, url, config, dimensions):
     page = Page(source)
     if page.insert is None or not page.title.strip():
         raise ValueError("index.html needs a non-empty title")
-    title = config.get("title") or page.meta.get("og:title") or page.title.strip()
+    title = config.get("social_title") or config.get("title") or page.meta.get("og:title") or page.title.strip()
     desc = (config.get("description") or page.meta.get("og:description")
             or page.meta.get("description") or f"Play {title} in your browser using your own game files.")
     meta = {
@@ -74,6 +76,7 @@ def render(source, url, config, dimensions):
         "og:url": url, "og:image": url + PREVIEW.name,
         "og:image:width": str(dimensions[0]), "og:image:height": str(dimensions[1]),
         "og:image:alt": config.get("image_alt") or f"Portarium · {title} in a browser window",
+        "twitter:image:alt": config.get("image_alt") or f"{title} in a browser window",
         "twitter:card": "summary_large_image", "twitter:image": url + PREVIEW.name,
     }
     tags = [f'<link rel="canonical" href="{escape(url)}">']
@@ -122,7 +125,19 @@ def prepare(path, base_url):
         raise ValueError(f"Expected PNG header in {PREVIEW}")
     dimensions = struct.unpack(">II", header[16:])
     index = site / "index.html"
-    html, needs_icon = render(index.read_text(), base_url.rstrip("/") + "/", config, dimensions)
+    base = base_url.rstrip("/") + "/"
+    source = index.read_text()
+    if "launcher" in config or "year" in config:
+        game = published(validate(config), repository(), base)
+        if not (site / game["launcher"] / "index.html").is_file():
+            raise ValueError("Launcher not found in the public site")
+        (site / "portarium.json").write_text(json.dumps(game, ensure_ascii=False, indent=2) + "\n")
+        # Update only links to this fork. Keep upstream and third-party links.
+        repo = game["repository"]
+        name = re.escape(repo.split("/")[1])
+        source = re.sub(rf'(?<=href=")https://github.com/[\w-]+/{name}(?=/|")',
+                        f"https://github.com/{repo}", source)
+    html, needs_icon = render(source, base, config, dimensions)
     refresh_cache(site, html)
     if needs_icon:
         shutil.copyfile(ASSETS / "portarium.svg", site / "portarium.svg")

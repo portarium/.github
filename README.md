@@ -75,23 +75,39 @@ packaging. Use the following components at the same revision.
 ## Site preparation
 
 The port supplies `assets/social-preview.png` and a built `index.html` with
-a title. Use a dedicated output directory without symlinks. Optionally set
-`web/portarium.json` in the port to override the defaults.
+a title. Use a dedicated output directory without symlinks. Each catalog port maintains `web/portarium.json` in its checkout.
 
 ```json
 {
   "title": "Fallout",
+  "year": 1997,
+  "genre": "RPG",
+  "engine": "Fallout Community Edition",
+  "launcher": "./",
+  "game_files": "Fallout installation folder",
+  "screenshot": "fallout.webp",
+  "screenshot_alt": "Dialogue in the wasteland",
   "description": "Play Fallout in your browser using your own game files.",
   "image_alt": "Fallout dialogue in a browser beside the Portarium logo"
 }
 ```
 
+Use `play/` for a nested launcher. The screenshot filename refers to the
+gallery's `art/` directory. An optional `social_title` overrides the title
+for link previews. During deployment the workflow validates the launcher
+and publishes `portarium.json` with the repository name and resolved URLs.
+The gallery and preview renderer consume that file.
+
+Run `python3 /path/to/.github/scripts/metadata.py` in a port checkout to
+refresh its README links and caption. Use `--check` to check for drift or
+`--base-url` for a custom Pages domain. Regenerate after a transfer.
+
 The script copies the preview, writes canonical, Open Graph and Twitter tags,
 and adds the Portarium favicon if the game has none. It preserves the page
 title and engine URLs. It updates the known root worker cache keys in
 `sw.js` and `isolation.js` using a digest of the final HTML. Unknown root
-worker formats stop the build. Source links in the launcher and the social
-preview in GitHub repository settings are managed separately.
+worker formats stop the build. The social preview in GitHub
+repository settings is uploaded separately.
 
 ## Verification
 

@@ -1,10 +1,13 @@
 import json
 import os
 import runpy
+import sys
 import tempfile
 import unittest
+from unittest.mock import patch
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 pages = runpy.run_path(str(Path(__file__).resolve().parents[1] / "scripts/prepare-pages.py"))
 prepare = pages["prepare"]
 URL = "https://portarium.github.io/example-web"
@@ -62,6 +65,30 @@ class TestPages(unittest.TestCase):
             prepare(self.site, URL + "/new")
             self.assertNotEqual(first, worker.read_text())
             worker.unlink()
+
+    @patch.dict(os.environ, GITHUB_REPOSITORY="portarium/example-web")
+    def test_catalog(self):
+        game = dict(title="Game", social_title="Game Online", description="Demo",
+                    year=1993, genre="4X", engine="Engine", game_files="LBX",
+                    screenshot="game.png", screenshot_alt="Menu", image_alt="Preview",
+                    launcher="play/")
+        config = pages["CONFIG"]
+        config.parent.mkdir()
+        config.write_text(json.dumps(game))
+        self.index.write_text('<title>Game</title><a href="https://github.com/old/example-web">Source</a>')
+        with self.assertRaisesRegex(ValueError, "Launcher"):
+            prepare(self.site, URL)
+        (self.site / "play").mkdir()
+        (self.site / "play/index.html").write_text("launcher")
+        prepare(self.site, URL)
+        result = json.loads((self.site / "portarium.json").read_text())
+        self.assertEqual(result["launcher_url"], URL + "/play/")
+        self.assertEqual(result["title"], "Game")
+        self.assertIn('content="Game Online"', self.index.read_text())
+        self.assertIn('href="https://github.com/portarium/example-web"', self.index.read_text())
+        for field, value in [("year", "1993"), ("launcher", "../"), ("screenshot", "../bad.png")]:
+            with self.assertRaises(ValueError):
+                pages["validate"]({**game, field: value})
 
     def test_fail_closed(self):
         for path, url in [(".", URL), ("../tmp", URL), (self.site, "invalid")]:
